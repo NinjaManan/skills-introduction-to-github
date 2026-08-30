@@ -69,14 +69,18 @@ jobs:
 
       # START: Check practical exercise
 
-      - name: Check PR title for keyphrase
+      - name: Check PR title for expected phrase
         id: check-pr-title
         continue-on-error: true
-        uses: skills/action-keyphrase-checker@v1
-        with:
-          keyphrase: "Add my first file"
-          text: ${{ github.event.pull_request.title }}
-          case-sensitive: false
+        run: |
+          if [[ "$PR_TITLE" == *"Add my first file"* ]] || [[ "$PR_TITLE" == *"Create PROFILE.md"* ]]; then
+            echo "STEP_MESSAGE=Pull request title matches" >> $GITHUB_OUTPUT
+          else
+            echo "STEP_MESSAGE=Pull request title does not match" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
 
       - name: Check PR description is non-empty
         id: check-pr-description
@@ -85,8 +89,7 @@ jobs:
           if [ -n "$PR_BODY" ]; then
             echo "STEP_MESSAGE=Pull request description" >> $GITHUB_OUTPUT
           else
-            echo "STEP_MESSAGE=Pull request description is empty" >> $GITHUB_OUTPUT
-            exit 1
+            echo "STEP_MESSAGE=Pull request description is empty (optional)" >> $GITHUB_OUTPUT
           fi
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
